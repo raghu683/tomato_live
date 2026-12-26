@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: tomato-live-api
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: RUN_EMBEDDED_WORKER
+        value: "true"
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: PAYMENT_WEBHOOK_SECRET
+        value: whsec_aiopen_r2_test
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: RATE_LIMIT_DEFAULT_PER_MINUTE
+        value: "1000"
+      - key: RATE_LIMIT_LOCATION_PER_MINUTE
+        value: "2000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tomato-live-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tomato-live-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: tomato-live-redis
+    plan: starter
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: tomato-live-db
+    plan: basic-256mb
+    region: singapore
+    databaseName: tomato_live
+    user: tomato
